@@ -1,0 +1,54 @@
+name: bridgedai-python-demo
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: bridgedai-devsecops/subject-action@v1.0.0
+        id: subject
+        with:
+          subject: app.py
+          subject-type: file
+          mode: mock
+
+      - uses: bridgedai-devsecops/sbom-action@v1.0.0
+        with:
+          subject: .
+          subject-type: file
+          format: cyclonedx-json
+          output-file: .bridgedai/sbom.json
+          mode: mock
+
+      - uses: bridgedai-devsecops/auth-action@v1.0.0
+        id: auth
+        with:
+          tenant: demo
+          audience: demo
+          mode: mock
+
+      - uses: bridgedai-devsecops/evaluate-policy-action@v1.0.0
+        id: eval
+        with:
+          tenant: demo
+          artifact-digest: ${{ steps.subject.outputs.subject-digest }}
+          policy: demo:ALLOW
+          mode: mock
+
+      - uses: bridgedai-devsecops/release-gate-action@v1.0.0
+        with:
+          decision: ${{ steps.eval.outputs.decision }}
+          score: ${{ steps.eval.outputs.score }}
+          reason: ${{ steps.eval.outputs.reason }}
+          mode: observe
+          minimum-score: '0'
+          fail-on-warn: 'false'
+          output-summary: 'true'
+

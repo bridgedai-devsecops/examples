@@ -1,0 +1,9 @@
+{
+  "name": "nestjs-container-release-demo",
+  "version": "0.0.0",
+  "private": true,
+  "main": "src/server.js",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
